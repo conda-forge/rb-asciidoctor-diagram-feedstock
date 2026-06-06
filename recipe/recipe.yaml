@@ -13,23 +13,45 @@ source:
 
 build:
   noarch: generic
-  number: 0
+  number: 1
   script:
     - gem install -N -l -V --norc --ignore-dependencies asciidoctor-diagram-${{ version }}.gem
     - gem unpack asciidoctor-diagram-${{ version }}.gem
     - cp asciidoctor-diagram-${{ version }}/LICENSE.txt .
+    # asciidoctor-diagram searches for plantuml-native, plantuml-full, or
+    # plantuml-headless in PATH when rendering [plantuml] blocks natively.
+    # The conda-forge plantuml package installs the binary as `plantuml`.
+    # This wrapper closes the naming gap so the native rendering path works.
+    #
+    # Note: the JAR-based fallback path inside asciidoctor-diagram 3.x is NOT
+    # used here.  The stub JAR (plantuml-2.2.5.jar) calls
+    # net.sourceforge.plantuml.Option, which was removed in plantuml >= 1.2026;
+    # that path throws ClassNotFoundException against the current conda-forge
+    # plantuml package.  The native wrapper bypasses it entirely.
+    - mkdir -p "${PREFIX}/bin"
+    - printf '#!/bin/sh\nexec plantuml "$@"\n' > "${PREFIX}/bin/plantuml-native"
+    - chmod +x "${PREFIX}/bin/plantuml-native"
 
 requirements:
   host:
-    - ruby 
+    - ruby
   run:
     - ruby
     - asciidoctor >=1.5.7,<3.0
     - rb-rexml >=0
+  run_constraints:
+    # plantuml is optional: only required for [plantuml] diagram blocks.
+    # Other backends (Kroki, Mermaid, Graphviz, etc.) do not need it.
+    - plantuml >=1.0
 
 tests:
+  - ruby:
+      requires:
+        - asciidoctor-diagram
   - script:
-      - ruby -r 'asciidoctor-diagram'
+      - if: unix
+        then:
+          - test -f "${PREFIX}/bin/plantuml-native"
 
 about:
   homepage: https://github.com/asciidoctor/asciidoctor-diagram
@@ -48,3 +70,4 @@ about:
 extra:
   recipe-maintainers:
     - jdmarques
+    - phreed
