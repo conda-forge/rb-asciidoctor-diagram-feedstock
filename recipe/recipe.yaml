@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "3.2.1"
+  version: "3.3.0"
 
 package:
   name: rb-asciidoctor-diagram
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://rubygems.org/downloads/asciidoctor-diagram-${{ version }}.gem
-  sha256: e432d051f2a627f7846a22b7beb1f6c8bb392f49ee07e2cb73be2611242a6684
+  sha256: 4afcb430971ca83a43a321f97705090616f8470232e54d9d7d3a52b00a49b0e5
 
 build:
   noarch: generic
@@ -21,7 +21,7 @@ build:
 
 requirements:
   host:
-    - ruby 
+    - ruby
   run:
     - ruby
     - asciidoctor >=1.5.7,<3.0
